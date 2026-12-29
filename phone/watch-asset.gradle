@@ -1,0 +1,33 @@
+// The watch app is an independent package. Stage exactly one matching, signed APK
+// under build/ so the phone never picks up an old binary from src/main/assets.
+abstract class WatchAssetTask extends DefaultTask {
+    @InputDirectory
+    @PathSensitive(PathSensitivity.RELATIVE)
+    abstract DirectoryProperty getWatchApks()
+
+    @OutputDirectory
+    abstract DirectoryProperty getAssetDir()
+
+    @TaskAction
+    void stage() {
+        def apks = watchApks.get().asFileTree.matching { include '*.apk' }.files
+        if (apks.size() != 1 || apks.first().name.endsWith('-unsigned.apk')) {
+            throw new GradleException('Provide a single signed watch APK for this build type.')
+        }
+        def output = assetDir.file('voicebridge-watch.apk').get().asFile
+        output.parentFile.mkdirs()
+        java.nio.file.Files.copy(apks.first().toPath(), output.toPath(),
+                java.nio.file.StandardCopyOption.REPLACE_EXISTING)
+    }
+}
+
+def wearBuild = project(':wear').layout.buildDirectory
+androidComponents.onVariants(androidComponents.selector().all()) { variant ->
+    def name = variant.name
+    def suffix = name.capitalize()
+    def stage = tasks.register("stage${suffix}WatchApk", WatchAssetTask) {
+        dependsOn(":wear:assemble${suffix}")
+        watchApks.set(wearBuild.dir("outputs/apk/${name}"))
+    }
+    variant.sources.assets.addGeneratedSourceDirectory(stage, { it.assetDir })
+}

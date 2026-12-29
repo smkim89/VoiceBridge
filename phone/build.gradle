@@ -1,0 +1,10 @@
+description = 'Android phone recording library, receipt verification and agent email'
+android.defaultConfig.versionCode = 6
+android.defaultConfig.versionName = '0.5'
+android.androidResources.noCompress += ['apk']
+dependencies {
+    implementation 'com.google.android.gms:play-services-auth:21.4.0'
+    implementation 'com.github.MuntashirAkon:libadb-android:3.1.1'
+    implementation 'org.conscrypt:conscrypt-android:2.5.3'
+}
+apply from: 'watch-asset.gradle'

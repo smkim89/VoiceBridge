@@ -1,0 +1,6 @@
+description = 'Wear OS speech detection and durable transfer queue'
+android.defaultConfig.versionCode = 3
+android.defaultConfig.versionName = '0.5'
+dependencies {
+    implementation 'com.github.gkonovalov.android-vad:webrtc:2.0.10'
+}
